@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Counters TW</title>
+<meta name="theme-color" content="#0e141b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Counters TW">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef2f5;--panel:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d4dde5;--acc:#0e7c86;--accsoft:#dff1f2;--note:#fff4d6;--noteink:#6b4e00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--panel:#16202a;--ink:#e6edf3;--mute:#93a4b4;--line:#2a3846;--acc:#4fc3c9;--accsoft:#16343a;--note:#3a2f10;--noteink:#f1d68a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--panel:#16202a;--ink:#e6edf3;--mute:#93a4b4;--line:#2a3846;--acc:#4fc3c9;--accsoft:#16343a;--note:#3a2f10;--noteink:#f1d68a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 2.2rem/1.1 Rajdhani,system-ui,sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 22px}
+label{font-weight:600;display:block;margin-bottom:6px}
+select{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.head h2{font:700 1.5rem/1.2 Rajdhani,system-ui,sans-serif;margin:0}
+.count{color:var(--mute);font-size:.95rem}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:8px;padding:12px 16px}
+.team{font:700 1.3rem/1.25 Rajdhani,system-ui,sans-serif}
+.note{margin-top:8px;background:#0f766e;color:#fff;font-weight:600;border-radius:6px;padding:8px 12px;font-size:.98rem}
+.empty{color:var(--mute);padding:22px 0}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:2px solid var(--acc);background:var(--accsoft);color:var(--ink);cursor:pointer}
+input[type=file]{display:none}
+[hidden]{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accsoft);border:1px solid var(--acc);border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.chip button{border:0;background:none;padding:2px 8px;font-size:1.1rem;line-height:1;border-radius:999px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+#msg{color:var(--mute);font-size:.95rem}
+#preview{display:block;max-width:100%;margin-top:14px;border-radius:8px;border:1px solid var(--line)}
+section{margin-top:8px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rm{padding:4px 10px;font-size:.9rem;border-color:var(--line);background:none;color:var(--mute)}
+li.gone .team,li.gone .note{opacity:.45}
+li.gone .team{text-decoration:line-through}
+.note.rep{background:#5b6672;color:#e8edf1;font-weight:400}
+li.rp{border-left-color:#8a95a1}
+:root{--red:#c62828;--redsoft:#fdeaea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--red:#ff6b6b;--redsoft:#3d1b1b}}
+:root[data-theme="dark"]{--red:#ff6b6b;--redsoft:#3d1b1b}
+.zbtn.fell,.zbtn.fell[aria-pressed=true]{border-color:var(--red);background:var(--redsoft);color:var(--red)}
+.zbtn.fell[aria-pressed=true]{box-shadow:0 0 0 2px var(--red)}
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:22px 0 4px;align-items:start}
+.ocol{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.ocol.cur{border-color:var(--acc)}
+.ocol.fell{border-color:var(--red);background:var(--redsoft)}
+.ohead{width:100%;text-align:left;border:0;background:none;padding:2px 4px 8px;font:700 1.15rem/1.2 Rajdhani,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.ocol.fell .ohead{color:var(--red)}
+.ocol ul{gap:4px}
+.ocol li{border:0;border-left:3px solid var(--acc);border-radius:4px;padding:3px 8px;font-size:.95rem;background:var(--bg)}
+.ocol.fell li{border-left-color:var(--red)}
+.fallrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;margin:-8px 0 24px}
+#fall[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#fallHint{color:var(--mute);font-size:.92rem}
+.zones{max-width:640px;margin:0 auto 26px}
+.zones svg{display:block;width:100%;height:auto}
+.zone{cursor:pointer;outline:none}
+.zp{fill:#3f566b;stroke:#fff;stroke-width:3;stroke-linejoin:round;transition:fill .15s}
+.zone:hover .zp{fill:#4d677f}
+.zone.sel .zp{fill:#345c7c;stroke:#8fd3ff;stroke-width:5}
+.zone.fell .zp{fill:#a23b3b}
+.zone.fell:hover .zp{fill:#b34747}
+.zone.fell.sel .zp{fill:#a23b3b;stroke:#8fd3ff}
+.zone:focus-visible .zp{stroke:#8fd3ff;stroke-width:5}
+.zt{fill:#fff;font:700 18px Rajdhani,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.zbc{fill:#fff;pointer-events:none}
+.zbn{fill:#1b2a38;font:700 13px "Source Sans 3",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.zoval{fill:none;stroke:var(--line);stroke-width:3;pointer-events:none}
+.zcol{display:grid;gap:8px;width:min(88px,21vw)}
+.zbtn{width:100%;padding:8px 4px;font-size:.95rem;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px}
+.zbtn[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.zb{background:var(--acc);color:var(--bg);border-radius:999px;font-size:.8rem;line-height:1.4;padding:0 7px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Counters TW</h1>
+  <p class="sub">Choisis la défense en face, je te donne les équipes à envoyer.</p>
+
+  <label id="zlabel">Zone du mur</label>
+  <div class="zones" id="zones" role="group" aria-labelledby="zlabel"></div>
+
+  <div class="fallrow"><button id="fall" type="button" aria-pressed="false">Mur tombé</button><span id="fallHint"></span></div>
+
+  <label for="def">Défenses adverses</label>
+  <select id="def"></select>
+  <div class="chips" id="chips"></div>
+
+  <div class="tools" id="tools" hidden>
+    <button id="cpText" type="button">Copier le texte</button>
+    <button id="cpImg" type="button">Copier en image</button>
+    <button id="clearAll" type="button">Tout effacer</button>
+    <span id="msg" role="status"></span>
+  </div>
+  <img id="preview" alt="Image à copier" hidden>
+
+  <div id="overview" class="overview" role="group" aria-label="Vue d’ensemble des défenses" hidden></div>
+
+  <div id="results"></div>
+
+  <footer>
+    <span id="status"></span>
+    <button id="reload" type="button">Actualiser depuis la Sheet</button>
+    <button id="import" type="button">Importer un CSV</button>
+    <input id="file" type="file" accept=".csv,text/csv">
+  </footer>
+</main>
+
+<script>
+/* ---- Réglages ---- */
+var SHEET_ID = "1qxDa6h7KCrJbm29UPqIez1gzm5ydCYP1wEled6khOCk";
+var GID = "742208189";
+var GID_SHIP = ""; /* gid de l’onglet Counter SHIP (pour la lecture en direct, si la page est hébergée ailleurs) */
+var SHIP_COLS = [0, 2, 3]; /* onglet Counter SHIP : A, C, D */
+var COL_COUNTER = 1, COL_DEFENSE = 3, COL_COMMENT = 5; /* B, D, F (commentaire) — à ajuster si besoin */
+
+/* ---- Données de secours (copie de la Sheet) : counter | défense | commentaire ---- */
+var SNAPSHOT = [
+["JML", "Baylan", ""],
+["Reva", "Baylan", ""],
+["SLKR", "Baylan", "DTC Shin - retour stephjedi"],
+["CLS", "BB1", ""],
+["CLS", "BH", ""],
+["Groba", "BKM", "Groba, Fennec, Asaj, Greef, Mando"],
+["Aphra IG90", "BSI", "Avec DTC BSI"],
+["SLKR", "Cassian", ""],
+["CLS", "CLS", "Il faut que Han Solo outspeed le Han solo ennemi"],
+["Gungans", "DTMG", ""],
+["Reva", "GAS", "DTC soldat CRA, spé 2 oneshoot sur GAS du GI"],
+["IT", "Géonosiens", "Outspeed de 61"],
+["Palpa oMara", "Géonosiens", ""],
+["CLS", "GG", ""],
+["Night Sisters", "GG", ""],
+["Tuskens", "GG", ""],
+["Rogue One", "GG", ""],
+["GM", "GLAT", ""],
+["Leia", "GLAT", "Focus Sabine"],
+["DR Malgus", "GM", "Dark Revan lead"],
+["DTMG", "GM", "Triple Omi"],
+["Inquisiteurs", "GM", "Lead Reva"],
+["Palpa / oMara / NVador", "GM", "Relic 7 minimum, arretez avec votre team R5 !"],
+["Stranger", "GM", "Consignes Givrés"],
+["JMK", "Grooba", "DTC 12 Grooba"],
+["Fulcrum", "Gungans", "Idéalement R7 ou R9 solo avec omi obligatoire"],
+["GM (Prio GM sans Omi)", "Gungans", "Boss Nass, Phalange, Tarpal, Bombardier, Shield, Jarjar"],
+["Bane/SET", "Gungans", ""],
+["Phoenyx", "Gungans", "Ezra + Chopper dispel taunt"],
+["JMK", "Inconnu", ""],
+["Leia", "Inconnu", ""],
+["Satele", "Inconnu", ""],
+["SEE / Empire Sith", "Inconnu", "Sans DR"],
+["SEE / Trium", "Inconnu", "Sans SION"],
+["Aphra B2 / IG90", "Jabba", ""],
+["CLS", "Jabba", "Reprise si JABBA & Wookie"],
+["JMK", "Jabba", "CAT Spé 2 sur Boushh"],
+["SLKR", "Jabba", "FOO"],
+["Trench", "Jabba", "Choc sur Krrrstan, focus Boushh"],
+["JMK", "JMK", ""],
+["Reva", "JMK", ""],
+["LV", "JMK", ""],
+["PKH", "JMK", ""],
+["Leia", "JMK", ""],
+["Inquisiteurs", "JML", ""],
+["SEE full sith", "JML", ""],
+["GG", "JML", "Idéalement un GG costaud"],
+["Baylan", "JMMW", ""],
+["JKL", "JMMW", "Jkl lead / jml / jkck / ermit / old ben"],
+["JML", "JMMW", ""],
+["Malgus", "JMMW", "Sans DTC Depa"],
+["SEE/Bane", "JMMW", ""],
+["Malgus", "JMMW", ""],
+["SLKR", "Leia", ""],
+["BKM", "LV", "Reprise"],
+["GM", "LV", ""],
+["JML", "LV", "DTC TM - Revan et focus soldat déguisé"],
+["Leia", "LV", ""],
+["PKH", "LV", ""],
+["SLKR", "LV", ""],
+["Jabba", "LV", ""],
+["JML (JTL)", "LV", "Pas de Rep Galactique dans la team (sinon clone déguisé passe en invisible)"],
+["SEE wat", "Malgus", ""],
+["Bane/Set", "Malgus", ""],
+["CLS", "Mando", ""],
+["Baylan", "Maze", ""],
+["GM", "Maze", ""],
+["SLKR", "New Republic", "DTC 12 New rep"],
+["Inquisiteurs", "Kelleran", ""],
+["JML", "Kelleran", ""],
+["Emp Omara DVendual", "Kelleran", "Pour économiser des JML/Leia training"],
+["JMK", "Palpa New Vador", ""],
+["CLS", "Palpa Omara SK", "Pas de Juhani / New vador"],
+["SEE/BANE", "Palpa Omara SK", "Juhani & New vador ok"],
+["CLS", "Phoenyx", ""],
+["Inconnu", "PKH", ""],
+["Jabba", "PKH", "Boba à la place de Lando, Kill avec roquette de boba et ultime jabba, focus Vane"],
+["JMK Wat", "PKH", "Tech anti revive sur cat"],
+["Leia", "PKH", ""],
+["CLS", "PKH", "Reprise PKH + 1 toon ou 2 max"],
+["SEE/BANE", "QA", ""],
+["GAS", "QA", ""],
+["Inconnu", "QA", ""],
+["JMK", "QA", ""],
+["Palpa / oMara / NVador", "QA", "QA on envoie dvde avec son tour bonus. Important de ne descendre aucun toon sous 50% de santé. Au 2eme tour tu fais aoe de dvde tu os les 5 toons."],
+["CLS", "Raddus", "Rogue one"],
+["Bane/SET", "Reva", "Sans Barriss"],
+["Inquisiteurs", "Reva", "Gi lead"],
+["Phoenix", "Reva", "Pré Taunt (Shoretrooper, SET, …) - Ne fonctionne pas si Barriss"],
+["BKM", "Rey", "Reprise"],
+["GAS", "Rey", "Reprise"],
+["Gungans", "Rey", "Rey Classique (Resistance)"],
+["Inconnu", "Rey", ""],
+["JMK", "Rey", ""],
+["JML", "Rey", ""],
+["JMMW", "Rey", ""],
+["SLKR", "Rey", ""],
+["Trench", "Rey", "Rey Classique (Resistance)"],
+["Tuskens", "Rotta", "DTC 12 ou pas ça passe"],
+["LV", "Rotta", ""],
+["SEE/Wat", "Satele", ""],
+["SEE/Sith", "Satele", ""],
+["Reva", "Satele", ""],
+["SLKR", "SEE", ""],
+["Wampa R9", "SEE", ""],
+["JML", "SLKR", "Team avec JKCK obligatoire (pour opti)"],
+["BB1", "Trench", ""],
+["Reva", "JKL", "Team avec DTC 9 windu/JKL/Mara"],
+["SLKR", "Baylan", "Si Hondo sorti, reprise en SLKR en cas de DTC Shin"],
+["SEE/Bane", "Dark Jarjar", "DTC 12"],
+["SLKR", "Dark Jarjar", "DTC 12"],
+["Fulcrum", "Palpa Omara SK", ""],
+["JML", "Kelleran", ""],
+["See/bane", "Satele", "DTC Revan"],
+["Reva", "Satele", "DTC Revan"],
+["JML", "Satele", "DTC Revan"],
+["JMMW", "Satele", "DTC Revan"],
+["Jabba", "GM", "DTC 3 - mass assist avec le wookie R8/R9"],
+["GM", "PKH", "DTC 3 - mass assist obligatoire"],
+["Malgus", "Reva", "Malgus vs Reva, focus GI dès que possible, éviter le drain sur Reva Lead Malgus, puis DR Malak Bastilla Marauder"],
+["SEE/Bane", "Palpa Omara SK", ""],
+["Reva", "Cere Malico", "On est pas en gac mais ça devrait passer, je les tombe avec Reva en Gac"],
+["LV", "Leia", ""],
+["Jabba", "Leia", ""],
+["See/Bane", "oKelleran", ""],
+["Gas", "GL Mando", "DTC 501"],
+["SLKR", "GL Mando", "Grosse relique"],
+["Baylan", "GL Mando", "DTC Shin"],
+["SLKR", "Palpa New Vador", "Priorité par rapport à JMK"],
+["DTMG", "Palpa New Vador", "3 omis obligaotire"],
+["Inquisiteurs", "GL Mando", "Il faut bariss inqui dans la compo"],
+["Maul / Mando Obscur & Omara", "Gungans", "Counter difficile mais jouable - si pas DVDE pour team empire"],
+["LV", "Leia", "Si pas en de"],
+["Jabba", "Leia", ""],
+["See/Bane", "Kelleran", ""],
+["Baylan", "Jabba", "DTC Shin"],
+["GAS", "BSI", "DTC CRA vs DTC BSI"],
+["Jabba", "BSI", "DTC Droid"],
+["Gungans", "BB2", ""],
+["GAS", "BB2", ""],
+["Reva", "JKL/Mara", ""],
+["Malgus/DR", "JKL/Mara", ""],
+["See/Bane", "JKL/Mara", ""]
+];
+
+var SHIP_SNAPSHOT = [
+["Profundity", "Executor", ""],
+["Nego", "Executor", "Line up : bad batch , rex et 5555. Renfo dans l ordre : ebon hawk , anakin , assoka , plo koon"],
+["Executor", "Home One", "Line Up : Dent de molosse"],
+["Leviathan", "Leviathan", ""],
+["Finalizer/Raddus", "Malveillant", ""],
+["Negociator", "Negociator", "Si GK Outspeed (R9 sur R8)"],
+["Executor", "Negociator", "Line Up : Dent de molosse"],
+["Chimère", "Negociator", ""],
+["Endurance", "Profundity", "Compo BH"],
+["Home One", "Profundity", "LU : Y Wing, Faucon, Outrider / Renfort : Rogue One seulement"]
+];
+var rows = SNAPSHOT.slice(), shipRows = SHIP_SNAPSHOT.slice(), source = "copie intégrée de la Sheet";
+var isShip=function(z){return /^Ship/.test(z)};
+var src=function(z){return isShip(z)?shipRows:rows};
+var $ = function(id){return document.getElementById(id)};
+
+function parseCSV(t){
+  var out=[],r=[],c="",q=false;
+  for(var i=0;i<t.length;i++){var ch=t[i];
+    if(q){ if(ch=='"'){ if(t[i+1]=='"'){c+='"';i++} else q=false } else c+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==","){r.push(c);c=""}
+    else if(ch=="\n"||ch=="\r"){ if(ch=="\r"&&t[i+1]=="\n")i++; r.push(c);out.push(r);r=[];c="" }
+    else c+=ch;
+  }
+  if(c||r.length){r.push(c);out.push(r)}
+  return out;
+}
+function fromCSV(text,ship){
+  var cc=ship?SHIP_COLS:[COL_COUNTER,COL_DEFENSE,COL_COMMENT];
+  var clean=function(s){return (s||"").replace(/^[\s>]+/,"").trim()};
+  return parseCSV(text).map(function(r){return [clean(r[cc[0]]),clean(r[cc[1]]),(r[cc[2]]||"").trim()]})
+    .filter(function(r){return r[0]&&r[1]&&r[0].toLowerCase()!=="counter"});
+}
+function unify(list){
+  var n={},c={}; list.forEach(function(r){var k=r[1].toLowerCase(); n[k]=n[k]||{}; n[k][r[1]]=(n[k][r[1]]||0)+1});
+  Object.keys(n).forEach(function(k){c[k]=Object.keys(n[k]).sort(function(a,b){return n[k][b]-n[k][a]})[0]});
+  return list.map(function(r){return [r[0],c[r[1].toLowerCase()],r[2]]});
+}
+var chosen=[], MAX=5;
+/* Zones : 4 colonnes de 2, 2, 3 et 3 cases, de haut en bas puis de gauche à droite */
+var ZONES=[["Nord 1","Sud 1"],["Nord 2","Sud 2"],["Ship 1","Mid 1","Sud 3"],["Ship 2","Mid 2","Sud 4"]];
+var zone="Nord 1", store={}, fallen={};
+/* Disque : gauche = 2 colonnes x 2 zones, droite = 2 colonnes x 3 zones (4 colonnes de 25 % de large) */
+var YS=0.9; /* aplatissement vertical du disque (-10 %) */
+var GAP=4; /* moitié du vide entre deux zones */
+var R=function(x1,y1,x2,y2){y1*=YS;y2*=YS;var a=x1>0?GAP:0,b=x2<400?GAP:0,c=y1>0?GAP:0,d=y2<400*YS-1?GAP:0;return [[x1+a,y1+c],[x2-b,y1+c],[x2-b,y2-d],[x1+a,y2-d]]};
+var SHAPES={
+"Nord 1":R(0,0,100,200),
+"Sud 1":R(0,200,100,400),
+"Nord 2":R(100,0,200,200),
+"Sud 2":R(100,200,200,400),
+"Ship 1":R(200,0,300,140),
+"Mid 1":R(200,140,300,260),
+"Sud 3":R(200,260,300,400),
+"Ship 2":R(300,0,400,140),
+"Mid 2":R(300,140,400,260),
+"Sud 4":R(300,260,400,400)
+};
+var LABELS={"Nord 1":[63,137],"Sud 1":[63,263],"Nord 2":[151,109],"Sud 2":[151,291],"Ship 1":[248,79],"Mid 1":[250,200],"Sud 3":[248,321],"Ship 2":[330,102],"Mid 2":[343,200],"Sud 4":[330,298]};
+/* Forme g\u00e9n\u00e9rale : une ellipse sert uniquement \u00e0 d\u00e9couper chaque zone ; aucun trait ne la dessine */
+var EL={cx:200,cy:180,rx:188,ry:169};
+var ELP=(function(){var a=[];for(var i=0;i<180;i++){var t=i/180*2*Math.PI;a.push([EL.cx+EL.rx*Math.cos(t),EL.cy+EL.ry*Math.sin(t)])}return a})();
+function clipPoly(subj){
+  var out=subj;
+  for(var i=0;i<ELP.length&&out.length;i++){
+    var A=ELP[i],B=ELP[(i+1)%ELP.length],inp=out; out=[];
+    var ins=function(p){return (B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0])>=0};
+    var cut=function(P,Q){var d=(P[0]-Q[0])*(A[1]-B[1])-(P[1]-Q[1])*(A[0]-B[0]);
+      var t=((P[0]-A[0])*(A[1]-B[1])-(P[1]-A[1])*(A[0]-B[0]))/d; return [P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]};
+    var S=inp[inp.length-1];
+    for(var j=0;j<inp.length;j++){var E=inp[j];
+      if(ins(E)){if(!ins(S))out.push(cut(S,E)); out.push(E)} else if(ins(S))out.push(cut(S,E));
+      S=E}
+  }
+  return out;
+}
+function buildZones(){
+  var NS="http://www.w3.org/2000/svg", box=$("zones"); box.textContent="";
+  var mk=function(t,a){var e=document.createElementNS(NS,t); for(var k in a)e.setAttribute(k,a[k]); return e};
+  var svg=mk("svg",{viewBox:"0 0 400 360",role:"group","aria-labelledby":"zlabel"});
+  var g=mk("g",{});
+  var order=[]; ZONES.forEach(function(col){col.forEach(function(z){if(z!==zone)order.push(z)})}); order.push(zone);
+  order.forEach(function(z){
+    var n=(z===zone?chosen:(store[z]||[])).length, cx=LABELS[z][0], cy=LABELS[z][1]*YS;
+    var zg=mk("g",{"class":"zone"+(z===zone?" sel":"")+(fallen[z]?" fell":""),role:"button",tabindex:"0","aria-pressed":z===zone?"true":"false","aria-label":z+(n?", "+n+" d\u00e9fense"+(n>1?"s":""):"")+(fallen[z]?", mur tomb\u00e9":"")});
+    zg.appendChild(mk("polygon",{"class":"zp",points:clipPoly(SHAPES[z]).map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}));
+    var t=mk("text",{"class":"zt",x:cx,y:cy}); t.textContent=z; zg.appendChild(t);
+    if(n){zg.appendChild(mk("circle",{"class":"zbc",cx:cx,cy:cy+20,r:11}));
+      var bn=mk("text",{"class":"zbn",x:cx,y:cy+20}); bn.textContent=n; zg.appendChild(bn)}
+    zg.addEventListener("click",function(){setZone(z)});
+    zg.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();setZone(z)}});
+    g.appendChild(zg);
+  });
+  svg.appendChild(g);
+  box.appendChild(svg);
+  var fb=$("fall"); fb.setAttribute("aria-pressed",fallen[zone]?"true":"false");
+  $("fallHint").textContent=fallen[zone]?zone+" n\u2019appara\u00eet plus dans le message.":"";
+  buildOverview();
+}
+function buildOverview(){
+  var box=$("overview"), any=false; box.textContent=""; store[zone]=chosen;
+  ZONES.forEach(function(col){col.forEach(function(z){
+    var l=store[z]||[]; if(!l.length)return; any=true;
+    var c=document.createElement("div"); c.className="ocol"+(fallen[z]?" fell":"")+(z===zone?" cur":"");
+    var h=document.createElement("button"); h.type="button"; h.className="ohead"; h.textContent=z+(fallen[z]?" (tombé)":"");
+    h.addEventListener("click",function(){setZone(z)}); c.appendChild(h);
+    var ul=document.createElement("ul");
+    l.forEach(function(d){var li=document.createElement("li"); li.textContent=d; ul.appendChild(li)});
+    c.appendChild(ul); box.appendChild(c);
+  })});
+  box.hidden=!any;
+}
+function setZone(z){store[zone]=chosen; zone=z; chosen=store[z]||[]; render();}
+var removed={};
+var rkey=function(z,d,r){return z+"|"+d+"|"+r[0]+"|"+r[2]};
+var isRep=function(r){return /reprise/i.test(r[2])};
+var forDef=function(d,z,all){
+  var l=src(z||zone).filter(function(r){return r[1]===d&&(all||!removed[rkey(z||zone,d,r)])});
+  return l.filter(function(r){return !isRep(r)}).concat(l.filter(isRep));
+};
+function render(){
+  var sel=$("def");
+  var defs=Array.from(new Set(src(zone).map(function(r){return r[1]}))).sort(function(a,b){return a.localeCompare(b,"fr",{sensitivity:"base"})});
+  chosen=chosen.filter(function(d){return defs.indexOf(d)>-1});
+  sel.textContent="";
+  var p=document.createElement("option"); p.value="";
+  p.textContent=chosen.length?"+ Ajouter une autre défense…":"— Choisir une défense —";
+  sel.appendChild(p);
+  defs.filter(function(d){return chosen.indexOf(d)<0}).forEach(function(d){var o=document.createElement("option");o.value=d;o.textContent=d+" ("+forDef(d,zone,true).length+")";sel.appendChild(o)});
+  show(); buildZones();
+  $("status").textContent=rows.length+" counters TW + "+shipRows.length+" counters Ship · source : "+source;
+  $("import").textContent="Importer un CSV "+(isShip(zone)?"(Ship)":"(TW)");
+}
+function addDef(){
+  var v=$("def").value;
+  if(v&&chosen.indexOf(v)<0) chosen.push(v);
+  render();
+}
+function removeDef(d){chosen=chosen.filter(function(x){return x!==d}); render();}
+function show(){
+  var box=$("results"), chips=$("chips"); box.textContent=""; chips.textContent="";
+  $("preview").hidden=true; $("msg").textContent="";
+  $("tools").hidden=!anyDefs();
+  if(!chosen.length){var e=document.createElement("p"); e.className="empty"; e.textContent=(isShip(zone)&&!shipRows.length)?"Aucune donnée Ship pour l’instant : importe le CSV de l’onglet Counter SHIP.":"Sélectionne les défenses en face pour voir les counters."; box.appendChild(e); return}
+  chosen.forEach(function(d){
+    var c=document.createElement("span"); c.className="chip"; c.appendChild(document.createTextNode(d));
+    var x=document.createElement("button"); x.type="button"; x.textContent="×"; x.setAttribute("aria-label","Retirer "+d);
+    x.addEventListener("click",function(){removeDef(d)}); c.appendChild(x); chips.appendChild(c);
+    var list=forDef(d,zone,true), s=document.createElement("section"), h=document.createElement("div"), ul=document.createElement("ul");
+    h.className="head"; var h2=document.createElement("h2"); h2.textContent="Contre "+d;
+    var n=document.createElement("span"); n.className="count"; var k=list.filter(function(r){return !removed[rkey(zone,d,r)]}).length; n.textContent=k+(k>1?" counters":" counter");
+    h.appendChild(h2); h.appendChild(n); s.appendChild(h);
+    list.forEach(function(r){
+      var li=document.createElement("li"), t=document.createElement("div");
+      var gone=removed[rkey(zone,d,r)]; li.className=((gone?"gone":"")+(isRep(r)?" rp":"")).trim();
+      var top=document.createElement("div"); top.className="trow";
+      t.className="team"; t.textContent=r[0]; top.appendChild(t);
+      var rb=document.createElement("button"); rb.type="button"; rb.className="rm"; rb.textContent=gone?"Rétablir":"Retirer";
+      rb.setAttribute("aria-label",(gone?"Rétablir ":"Retirer ")+r[0]+" contre "+d);
+      rb.addEventListener("click",function(){var k=rkey(zone,d,r); if(removed[k])delete removed[k]; else removed[k]=true; show();});
+      top.appendChild(rb); li.appendChild(top);
+      if(r[2]){var nt=document.createElement("div"); nt.className="note"+(isRep(r)?" rep":""); nt.textContent="⚠️ "+r[2]; li.appendChild(nt)}
+      ul.appendChild(li);
+    });
+    s.appendChild(ul); box.appendChild(s);
+  });
+}
+
+/* ---- Export Discord : texte ---- */
+function activeZones(){
+  store[zone]=chosen; var o=[];
+  ZONES.forEach(function(col){col.forEach(function(z){if((store[z]||[]).length&&!fallen[z])o.push(z)})});
+  return o;
+}
+function anyDefs(){store[zone]=chosen; return Object.keys(store).some(function(z){return store[z].length})}
+function buildText(){
+  return activeZones().map(function(z){return "## "+z+"\n\n"+store[z].map(function(d){
+    return "__**Counter "+d+"**__\n"+forDef(d,z).map(function(r){return "• **"+r[0]+"**"+(r[2]?" — ⚠️ *"+r[2]+"*":"")}).join("\n");
+  }).join("\n\n")}).join("\n\n\n");
+}
+function copyText(){
+  var t=buildText(); if(!t){$("msg").textContent="Rien à copier : toutes les zones sont marquées « mur tombé ».";return}
+  var done=function(){$("msg").textContent="Copié ! Colle-le dans Discord."+(t.length>2000?" Attention : plus de 2000 caractères, Discord refusera le message d’un seul bloc.":"")};
+  var fb=function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);ok?done():($("msg").textContent="Copie refusée par le navigateur.")};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fb); else fb();
+}
+
+/* ---- Export Discord : image ---- */
+function wrap(ctx,text,maxW){
+  var words=text.split(" "), lines=[], cur="";
+  words.forEach(function(w){var test=cur?cur+" "+w:w; if(ctx.measureText(test).width>maxW&&cur){lines.push(cur);cur=w}else cur=test});
+  if(cur)lines.push(cur); return lines;
+}
+var ZC=function(z){return /^Nord/.test(z)?"#4ea8ff":/^Sud/.test(z)?"#ffb454":/^Mid/.test(z)?"#5fd38d":"#c792ea"};
+function warnIcon(ctx,x,y,sz,col){
+  ctx.fillStyle=col||"#ffd43b";ctx.beginPath();ctx.moveTo(x+sz/2,y);ctx.lineTo(x+sz,y+sz*0.9);ctx.lineTo(x,y+sz*0.9);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#1b1b1b";ctx.fillRect(x+sz/2-1.5,y+sz*0.3,3,sz*0.32);ctx.fillRect(x+sz/2-1.5,y+sz*0.69,3,3);
+}
+function paint(ctx,draw){
+  var W=760,pad=24,cw=W-2*pad,y=pad,NF='600 16px "Source Sans 3",system-ui,sans-serif',TF='700 24px Rajdhani,system-ui,sans-serif',HF='700 28px Rajdhani,system-ui,sans-serif';
+  activeZones().forEach(function(z){
+  var zc=ZC(z); ctx.font='700 36px Rajdhani,system-ui,sans-serif'; if(draw){ctx.fillStyle=zc;ctx.fillText(z,pad,y+30);ctx.fillRect(pad,y+42,cw,3)} y+=64;
+  store[z].forEach(function(d){
+    ctx.font=HF; if(draw){ctx.fillStyle="#e6edf3";ctx.fillText("Contre "+d,pad,y+26)} y+=44;
+    forDef(d,z).forEach(function(r){
+      ctx.font=NF; var lines=r[2]?wrap(ctx,r[2],cw-84):[];
+      var h=14+28+(lines.length?10+lines.length*22+14:0)+12;
+      if(draw){
+        ctx.fillStyle="#16202a";ctx.fillRect(pad,y,cw,h);ctx.fillStyle=isRep(r)?"#8a95a1":zc;ctx.fillRect(pad,y,5,h);
+        ctx.fillStyle="#e6edf3";ctx.font=TF;ctx.fillText(r[0],pad+20,y+34);
+        if(lines.length){var ny=y+14+28+10;ctx.fillStyle=isRep(r)?"#4b555f":"#0f766e";ctx.fillRect(pad+16,ny,cw-32,lines.length*22+14);warnIcon(ctx,pad+26,ny+8,18,isRep(r)?"#b8c2cc":null);
+          ctx.fillStyle=isRep(r)?"#e6edf3":"#fff";ctx.font=NF;lines.forEach(function(l,i){ctx.fillText(l,pad+54,ny+22+i*22-4)})}
+      }
+      y+=h+8;
+    });
+    y+=16;
+  });
+  y+=12;
+  });
+  return {w:W,h:y+pad-8};
+}
+function buildCanvas(){
+  var c=document.createElement("canvas"), ctx=c.getContext("2d"), size=paint(ctx,false), s=2;
+  c.width=size.w*s; c.height=size.h*s; ctx=c.getContext("2d"); ctx.scale(s,s);
+  ctx.fillStyle="#0e141b"; ctx.fillRect(0,0,size.w,size.h); ctx.textBaseline="alphabetic";
+  paint(ctx,true); return c;
+}
+function copyImage(){
+  if(!activeZones().length){$("msg").textContent="Rien à copier : toutes les zones sont marquées « mur tombé ».";return}
+  var c=buildCanvas(), pv=$("preview");
+  pv.src=c.toDataURL("image/png");
+  var manual=function(){pv.hidden=false;$("msg").textContent="Copie automatique impossible ici : fais un clic droit (ou appui long) sur l’image > Copier l’image."};
+  if(!(navigator.clipboard&&window.ClipboardItem)) return manual();
+  c.toBlob(function(b){
+    navigator.clipboard.write([new ClipboardItem({"image/png":b})])
+      .then(function(){$("msg").textContent="Image copiée ! Colle-la dans Discord (Ctrl+V)."})
+      .catch(manual);
+  },"image/png");
+}
+function live(){
+  $("status").textContent="Chargement de la Sheet…";
+  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&gid="+GID;
+  return fetch(url).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var d=unify(fromCSV(t)); if(!d.length)throw 0; rows=d; source="Google Sheet en direct"; render();
+    if(GID_SHIP) return fetch("https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&gid="+GID_SHIP).then(function(r){return r.text()}).then(function(t){var s=unify(fromCSV(t,true)); if(s.length){shipRows=s; render()}});
+  }).catch(function(){ render(); $("status").textContent+=" (connexion directe à la Sheet impossible ici)"; });
+}
+$("def").addEventListener("change",addDef);
+$("cpText").addEventListener("click",copyText);
+$("fall").addEventListener("click",function(){fallen[zone]=!fallen[zone]; render();});
+$("cpImg").addEventListener("click",copyImage);
+var clearTimer=null;
+$("clearAll").addEventListener("click",function(){
+  var b=$("clearAll");
+  if(!clearTimer){b.textContent="Confirmer : tout effacer ?"; clearTimer=setTimeout(function(){clearTimer=null;b.textContent="Tout effacer"},4000); return}
+  clearTimeout(clearTimer); clearTimer=null; b.textContent="Tout effacer";
+  store={}; fallen={}; removed={}; chosen=[]; render();
+});
+$("reload").addEventListener("click",live);
+$("import").addEventListener("click",function(){$("file").click()});
+$("file").addEventListener("change",function(e){
+  var f=e.target.files[0]; if(!f)return;
+  f.text().then(function(t){var d=unify(fromCSV(t,isShip(zone))); if(d.length){if(isShip(zone))shipRows=d; else rows=d; source="CSV importé ("+f.name+")"} render()});
+});
+render(); live();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
